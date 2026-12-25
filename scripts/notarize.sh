@@ -1,17 +1,17 @@
 #!/bin/sh
-# Notarizes and staples build/LogoLight.app, then zips it into dist/ for distribution.
+# Notarizes and staples build/Lid Bloom.app, then zips it into dist/ for distribution.
 #
-#   NOTARY_PROFILE=logolight scripts/notarize.sh
+#   NOTARY_PROFILE=lidbloom scripts/notarize.sh
 #
 # The app must already be built with a Developer ID identity (SIGN_IDENTITY=... make app).
 # Create the keychain profile once with:
-#   xcrun notarytool store-credentials logolight --apple-id YOU@EXAMPLE.COM --team-id TEAMID
+#   xcrun notarytool store-credentials lidbloom --apple-id YOU@EXAMPLE.COM --team-id TEAMID
 # (it asks for an app-specific password from appleid.apple.com).
 set -eu
 
 cd "$(dirname "$0")/.."
 
-APP="build/LogoLight.app"
+APP="build/Lid Bloom.app"
 : "${NOTARY_PROFILE:?Set NOTARY_PROFILE to a notarytool keychain profile (see the comment at the top)}"
 
 if codesign -dvv "$APP" 2>&1 | grep -q "Signature=adhoc"; then
@@ -21,8 +21,8 @@ fi
 
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"
 mkdir -p dist
-UPLOAD="dist/LogoLight-$VERSION-upload.zip"
-ZIP="dist/LogoLight-$VERSION.zip"
+UPLOAD="dist/Lid-Bloom-$VERSION-upload.zip"
+ZIP="dist/Lid-Bloom-$VERSION.zip"
 
 echo "==> Submitting to the notary service"
 ditto -c -k --keepParent "$APP" "$UPLOAD"

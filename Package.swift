@@ -2,28 +2,28 @@
 import PackageDescription
 
 let package = Package(
-    name: "LogoLight",
+    name: "LidBloom",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "LogoLight", targets: ["LogoLight"]),
+        .executable(name: "LidBloom", targets: ["LidBloom"]),
     ],
     targets: [
-        // Hardware access and privileged commands. No UI code lives here.
+        // Direct hardware access, lighting rules and audio processing.
         .target(
-            name: "LogoLightCore",
+            name: "LidBloomCore",
             linkerSettings: [.linkedFramework("IOKit")]
         ),
-        // The menu bar app.
+        // SwiftUI settings, the optional menu bar item and App Intents.
         .executableTarget(
-            name: "LogoLight",
-            dependencies: ["LogoLightCore"]
+            name: "LidBloom",
+            dependencies: ["LidBloomCore"]
         ),
-        // Self-contained test runner (`swift run LogoLightTests`).
+        // Self-contained test runner (`swift run LidBloomTests`).
         // XCTest and swift-testing are only available with a full Xcode install,
         // so this keeps the project buildable and testable with the Command Line Tools alone.
         .executableTarget(
-            name: "LogoLightTests",
-            dependencies: ["LogoLightCore"]
+            name: "LidBloomTests",
+            dependencies: ["LidBloomCore"]
         ),
     ]
 )

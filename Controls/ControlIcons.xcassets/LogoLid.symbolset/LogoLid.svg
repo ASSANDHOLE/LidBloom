@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="3300" height="2200" viewBox="0 0 3300 2200">
+  <g id="Notes">
+    <text id="template-version" x="100" y="2033">Template v.1.0</text>
+  </g>
+  <g id="Guides">
+    <line id="Baseline-S" x1="263" y1="696" x2="3036" y2="696" stroke="#27AAE1"/>
+    <line id="Capline-S" x1="263" y1="625.54" x2="3036" y2="625.54" stroke="#27AAE1"/>
+    <line id="Baseline-M" x1="263" y1="1126" x2="3036" y2="1126" stroke="#27AAE1"/>
+    <line id="Capline-M" x1="263" y1="1055.54" x2="3036" y2="1055.54" stroke="#27AAE1"/>
+    <line id="Baseline-L" x1="263" y1="1556" x2="3036" y2="1556" stroke="#27AAE1"/>
+    <line id="Capline-L" x1="263" y1="1485.54" x2="3036" y2="1485.54" stroke="#27AAE1"/>
+    <line id="left-margin" x1="1362" y1="1030" x2="1362" y2="1152" stroke="#00A651"/>
+    <line id="right-margin" x1="1490" y1="1030" x2="1490" y2="1152" stroke="#00A651"/>
+  </g>
+  <g id="Symbols">
+    <g id="Regular-M" transform="matrix(1 0 0 1 1362 1126)">
+      <path fill-rule="evenodd" d="M22 -75 H106 Q124 -75 124 -57 V-13 Q124 5 106 5 H98 V-1 H30 V5 H22 Q4 5 4 -13 V-57 Q4 -75 22 -75 Z
+        M64 -65 C59 -44 55 -40 35 -36 C55 -32 59 -28 64 -7 C69 -28 73 -32 93 -36 C73 -40 69 -44 64 -65 Z"/>
+    </g>
+  </g>
+</svg>

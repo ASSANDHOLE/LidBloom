@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleExecutable</key>
-	<string>LogoLight</string>
+	<string>Lid Bloom</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
@@ -13,9 +13,9 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>LogoLight</string>
+	<string>Lid Bloom</string>
 	<key>CFBundleDisplayName</key>
-	<string>LogoLight</string>
+	<string>Lid Bloom</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -28,10 +28,8 @@
 	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
-	<key>LogoLightStepsAsideForCodeman</key>
-	<integer>1</integer>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>With the Sound effect on, LogoLight listens to the sound your Mac plays so the Apple logo can glow with it. Nothing is recorded or kept.</string>
+	<string>With the Sound effect on, Lid Bloom listens to the sound your Mac plays so the Apple logo can glow with it. Nothing is recorded or kept.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 Ark0N. Not affiliated with Apple Inc.</string>
 </dict>

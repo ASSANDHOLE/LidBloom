@@ -4,8 +4,8 @@
 #
 #   tools/probes/build.sh [outdir]
 #
-# These are throwaway research tools, not part of the app. Most of them change the real
-# logo, so quit LogoLight before using them (see README.md).
+# These research tools run separately from the app. Quit all logo controllers
+# before using probes that change hardware state (see tools/probes/README.md).
 set -eu
 
 SRC="$(cd "$(dirname "$0")" && pwd)"

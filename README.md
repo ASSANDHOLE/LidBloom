@@ -6,6 +6,10 @@
 
 Control the illuminated Apple logo on a [MacBook Pro with a PROLED XDR Display](https://support.apple.com/en-us/149248). Set a steady glow, pulse to system audio, or keep the lid dark during a Focus.
 
+**[Download Lid Bloom 1.7.0 for Mac (DMG)](https://github.com/ASSANDHOLE/LidBloom/releases/download/v1.7.0/Lid-Bloom-1.7.0-226-notarized.dmg)** · [Release notes, ZIP and checksums](https://github.com/ASSANDHOLE/LidBloom/releases/tag/v1.7.0)
+
+The app and disk image are signed with Developer ID and notarized by Apple.
+
 This fork of [Ark0N/LogoLight](https://github.com/Ark0N/LogoLight) adds a settings window, a saved Custom preset, display sleep rules, and separate Control Center buttons for power and mode. It runs without administrator access or agent integrations. The app uses private macOS interfaces that may change with an OS update.
 
 <p align="center">
@@ -19,11 +23,12 @@ This fork of [Ark0N/LogoLight](https://github.com/Ark0N/LogoLight) adds a settin
 
 ## Install or update
 
-Quit any running copy before replacing the app. If you have a Lid Bloom DMG, open it, drag **Lid Bloom** to **Applications**, then eject the disk image. You can also [build from source](#build-from-source).
+1. Download the DMG from the [latest release](https://github.com/ASSANDHOLE/LidBloom/releases/latest).
+2. Quit any running copy of Lid Bloom or LogoLight and any other logo controllers.
+3. Open the DMG, drag **Lid Bloom** to **Applications**, then eject the disk image.
+4. Open **Lid Bloom** from Applications. macOS may ask you to approve login or system audio access again after an update.
 
-Open **Lid Bloom** from Applications. Under **General**, you can enable **Launch at login** and the menu bar icon. Closing Settings leaves the app running. You can reopen Settings from Spotlight even if the icon is hidden.
-
-Lid Bloom uses the bundle identifier `com.assandhole.lidbloom`. Local builds are ad hoc signed. macOS may ask you to approve login or system audio access again after an update. Quit other logo controllers before starting Lid Bloom to avoid conflicting brightness and sleep rules.
+Under **General**, you can enable **Launch at login** and the menu bar icon. Closing Settings leaves the app running. You can reopen Settings from Spotlight even if the icon is hidden.
 
 ## Choose your lighting
 
@@ -59,14 +64,16 @@ Choose **Manual** to set the peak or **Battery** to follow the charge level. **L
 
 ## Build from source
 
-Use Xcode 27 with Swift Build for the full app. The package targets macOS 14 or later. Sound uses macOS 14.2 APIs and the Control Center extension targets macOS 26. Physical lighting requires supported hardware.
+If you prefer to compile Lid Bloom yourself, use Xcode 27 with Swift Build. The package targets macOS 14 or later. Sound uses macOS 14.2 APIs and the Control Center extension targets macOS 26. Physical lighting requires supported hardware.
 
 ```sh
 make test
 make app
 ```
 
-Copy `build/Lid Bloom.app` to Applications. To try the interface with a simulated logo and synthetic sound, run a debug build from the repository root.
+Copy `build/Lid Bloom.app` to Applications. By default, `make app` uses ad hoc signing and the bundle identifier `com.assandhole.lidbloom`.
+
+To try the interface with a simulated logo and synthetic sound, run a debug build from the repository root.
 
 ```sh
 swift build && LIDBLOOM_SIMULATE=1 "$(swift build --show-bin-path)/LidBloom"

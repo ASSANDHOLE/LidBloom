@@ -6,11 +6,19 @@ import Foundation
 /// keep re-triggering the system audio privacy indicator.
 public struct CaptureGate: Sendable {
     public enum Action: Equatable, Sendable { case none, open, close, reconnect }
-    public static let silenceTimeout = 2.0
-    private var previous: Set<AudioObjectID> = []
+    public static let silenceTimeout = 5.0
+    private var continuing: Set<AudioObjectID> = []
     private var lastActivity: Double?
+    private var waitingForOutput = false
 
     public init() {}
+
+    /// Invalidate the old stream as soon as a stop is observed. If the same
+    /// process restarts before the next lighting tick, it counts as a new
+    /// start. A stream that also stops before that tick cannot open the tap.
+    public mutating func outputStopped(_ id: AudioObjectID) {
+        continuing.remove(id)
+    }
 
     /// Opening a tap can block on the first consent dialog. Give playback a
     /// full grace period after the device is ready, regardless of that delay.
@@ -20,14 +28,17 @@ public struct CaptureGate: Sendable {
 
     public mutating func update(at time: Double, mode: ListeningMode, outputs: Set<AudioObjectID>, audible: Bool,
                                 retry: Bool = false, deviceChanged: Bool = false) -> Action {
-        let started = !outputs.isSubset(of: previous)
-        previous = outputs
+        let started = !outputs.isSubset(of: continuing)
+        continuing = outputs
         guard let lastActivity else {
             guard mode == .always || started || retry || (deviceChanged && !outputs.isEmpty) else { return .none }
+            // Manual resume must still work if Core Audio reports no output.
+            waitingForOutput = mode == .automatic && retry && outputs.isEmpty
             self.lastActivity = time
             return .open
         }
 
+        if !outputs.isEmpty || audible || mode == .always { waitingForOutput = false }
         if deviceChanged {
             if mode == .automatic && outputs.isEmpty {
                 self.lastActivity = nil
@@ -41,7 +52,11 @@ public struct CaptureGate: Sendable {
         // continuing silent output does not keep extending the deadline.
         if audible || (mode == .automatic && started) {
             self.lastActivity = time
-        } else if mode == .automatic && time - lastActivity >= Self.silenceTimeout {
+            return .none
+        }
+        guard mode == .automatic else { return .none }
+        let stopped = outputs.isEmpty && !waitingForOutput
+        if stopped || time - lastActivity >= Self.silenceTimeout {
             self.lastActivity = nil
             return .close
         }
@@ -55,6 +70,7 @@ public struct CaptureGate: Sendable {
 @available(macOS 14.2, *)
 @MainActor
 final class PlaybackMonitor {
+    var onOutputStopped: ((AudioObjectID) -> Void)?
     private static let system = AudioObjectID(kAudioObjectSystemObject)
     private var listListener: AudioObjectPropertyListenerBlock?
     private var listeners: [AudioObjectID: AudioObjectPropertyListenerBlock] = [:]
@@ -130,14 +146,17 @@ final class PlaybackMonitor {
         nextScan = now + 1
         guard let ids = Self.processes() else { return }
         for id in Set(listeners.keys).subtracting(ids) { remove(id) }
-        running.formIntersection(ids)
+        for id in running.subtracting(ids) { stopOutput(id) }
         for id in ids {
             if listeners[id] == nil {
                 // Some HAL clients only announce 'pir?' (process I/O), even
                 // when 'piro' (output) changes. Confirm actual output on every
                 // process notification, including for clients with input open.
                 let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
-                    MainActor.assumeIsolated { self?.read(id) }
+                    MainActor.assumeIsolated {
+                        guard let self, self.listeners[id] != nil else { return }
+                        self.read(id)
+                    }
                 }
                 var key = Self.address(kAudioObjectPropertySelectorWildcard)
                 if AudioObjectAddPropertyListenerBlock(id, &key, .main, listener) == noErr {
@@ -151,7 +170,11 @@ final class PlaybackMonitor {
 
     private func read(_ id: AudioObjectID) {
         guard observing, let output = Self.word(id, kAudioProcessPropertyIsRunningOutput) else { return }
-        if output != 0 { running.insert(id) } else { running.remove(id) }
+        if output != 0 { running.insert(id) } else { stopOutput(id) }
+    }
+
+    private func stopOutput(_ id: AudioObjectID) {
+        if running.remove(id) != nil { onOutputStopped?(id) }
     }
 
     private func remove(_ id: AudioObjectID) {

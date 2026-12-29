@@ -488,7 +488,7 @@ struct SettingsView: View {
                     }.labelsHidden().pickerStyle(.segmented).frame(width: 164)
                 }
                 Note(p.music.listening == .automatic
-                     ? "Capture pauses after two seconds of silence and resumes on a new stream. Use Resume audio if your player stays connected."
+                     ? "Capture pauses when output stops or after five seconds of silence on an open stream. If playback resumes undetected, use Resume audio."
                      : "Capture stays active in silence. macOS may show the purple recording indicator throughout.")
             }
             GroupPanel {

@@ -1,6 +1,6 @@
 # How Lid Bloom controls the lid
 
-This guide describes the 1.7.0 implementation. The numerical measurements come from
+This guide describes the 1.7.1 implementation. The numerical measurements come from
 [Ark0N’s original experiments](https://github.com/Ark0N/LogoLight/blob/69d3202b4bc0d7ac83d061d2ef0acecf0c42ed18/docs/corebrightnessd.md)
 on a MacBook Pro with a PROLED XDR Display and macOS 27.2. The Hot Corner observations below
 come from this fork on macOS 27.3. These private interfaces can change with macOS.
@@ -171,10 +171,16 @@ event ordering with a simulated daemon. Hardware behavior can vary by OS and pan
 ## Following the sound
 
 [PlaybackMonitor](../Sources/LidBloomCore/PlaybackMonitor.swift) watches Core Audio
-output flags in Auto mode. It excludes the app’s own process and periodically checks
-for missed notifications. A new output gets a two-second grace period even if it starts
-as the previous output times out. A continuously open silent stream cannot repeatedly
-reopen the tap. The user can retry manually if a player resumes on that same stream.
+output flags in Auto mode. It excludes the app’s own process. Each observed stop
+ends that process’s previous stream immediately, so a restart before the next
+lighting tick still counts as a start. The periodic check only reads output flags.
+It never opens a tap to sample for sound.
+
+Capture closes on the first quiet tick after the last output stops. While an output
+stays open, each start or audible buffer gives it five seconds before silence
+closes the tap. An unchanged silent stream cannot reopen it. If Core Audio merges
+notifications or a player resumes without changing its output flag, **Resume audio
+capture** gives the tap one more chance, even if no output is reported.
 
 [SystemAudioLevel](../Sources/LidBloomCore/SystemAudioLevel.swift) uses a private
 aggregate device and a stereo process tap. Changing output devices can require

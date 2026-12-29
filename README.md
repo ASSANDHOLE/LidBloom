@@ -6,7 +6,7 @@
 
 Control the illuminated Apple logo on a [MacBook Pro with a PROLED XDR Display](https://support.apple.com/en-us/149248). Set a steady glow, pulse to system audio, or keep the lid dark during a Focus.
 
-**[Download Lid Bloom 1.7.0 for Mac (DMG)](https://github.com/ASSANDHOLE/LidBloom/releases/download/v1.7.0/Lid-Bloom-1.7.0-226-notarized.dmg)** · [Release notes, ZIP and checksums](https://github.com/ASSANDHOLE/LidBloom/releases/tag/v1.7.0)
+**[Download Lid Bloom 1.7.1 for Mac (DMG)](https://github.com/ASSANDHOLE/LidBloom/releases/download/v1.7.1/Lid-Bloom-1.7.1-227-notarized.dmg)** · [Release notes, ZIP and checksums](https://github.com/ASSANDHOLE/LidBloom/releases/tag/v1.7.1)
 
 The app and disk image are signed with Developer ID and notarized by Apple.
 
@@ -52,7 +52,9 @@ Choose **Manual** to set the peak or **Battery** to follow the charge level. **L
 3. In **When silent**, choose a steady light, an animation or darkness. With an 80% peak and a 50% fallback, the idle setting is 40%. The wait starts when audio stops.
 4. In **Listening & motion**, adjust the minimum while playing and the maximum rise and fall speeds. These limits are independent of fade out.
 
-**Auto** closes capture after two seconds of silence. Each new playback stream gets its own two seconds to start producing audio. If a player keeps the same silent stream open, use **Resume audio**. **Always** keeps capture active throughout Sound mode, so the macOS recording indicator may stay visible.
+**Auto** stops capturing when the last audio output stops. If a player keeps its output open, Auto allows five seconds of silence before pausing capture. It resumes when macOS reports playback starting again, even after a brief stop and restart in the same player. If macOS sends no new start event, choose **Resume audio** in Light settings or **Resume audio capture** from the menu bar.
+
+**Always** keeps capture active throughout Sound mode, so the macOS recording indicator may stay visible.
 
 ## Rules and automation
 

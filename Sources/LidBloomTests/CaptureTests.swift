@@ -6,46 +6,97 @@ func captureTests(_ t: TestHarness) async {
     print("\nSystem audio capture lifecycle")
 
     t.test("a new playback stream gets its first buffer even at the Auto timeout") {
-        for start in [1.98, 2.0, 2.02] {
+        for start in [4.98, 5.0, 5.02] {
             var gate = CaptureGate()
             t.expectEqual(gate.update(at: 0, mode: .automatic, outputs: [80], audible: false), .open)
             t.expectEqual(gate.update(at: start, mode: .automatic, outputs: [80, 81], audible: false), .none)
             t.expectEqual(gate.update(at: start + 0.03, mode: .automatic, outputs: [81], audible: false), .none)
             t.expectEqual(gate.update(at: start + 0.06, mode: .automatic, outputs: [81], audible: true), .none)
-            t.expectEqual(gate.update(at: start + 2.04, mode: .automatic, outputs: [81], audible: false), .none)
-            t.expectEqual(gate.update(at: start + 2.08, mode: .automatic, outputs: [81], audible: false), .close)
+            t.expectEqual(gate.update(at: start + 5.04, mode: .automatic, outputs: [81], audible: false), .none)
+            t.expectEqual(gate.update(at: start + 5.08, mode: .automatic, outputs: [81], audible: false), .close)
         }
     }
 
     t.test("an output replacement at timeout that stays silent receives only one grace period") {
         var gate = CaptureGate()
         t.expectEqual(gate.update(at: 0, mode: .automatic, outputs: [1], audible: false), .open)
-        t.expectEqual(gate.update(at: 2, mode: .automatic, outputs: [2], audible: false), .none)
-        t.expectEqual(gate.update(at: 4, mode: .automatic, outputs: [2], audible: false), .close)
-        t.expectEqual(gate.update(at: 6, mode: .automatic, outputs: [2], audible: false), .none)
+        t.expectEqual(gate.update(at: 5, mode: .automatic, outputs: [2], audible: false), .none)
+        t.expectEqual(gate.update(at: 10, mode: .automatic, outputs: [2], audible: false), .close)
+        t.expectEqual(gate.update(at: 12, mode: .automatic, outputs: [2], audible: false), .none)
     }
 
-    t.test("Auto does not tap an idle Mac, and stops after two seconds of silence") {
+    t.test("Auto closes on the first quiet tick after the last output stops") {
         var gate = CaptureGate()
         t.expectEqual(gate.update(at: 0, mode: .automatic, outputs: [], audible: false), .none)
         t.expectEqual(gate.update(at: 5, mode: .automatic, outputs: [42], audible: false), .open)
         t.expectEqual(gate.update(at: 6, mode: .automatic, outputs: [42], audible: true), .none)
-        t.expectEqual(gate.update(at: 7.99, mode: .automatic, outputs: [], audible: false), .none)
-        t.expectEqual(gate.update(at: 8, mode: .automatic, outputs: [], audible: false), .close)
+        t.expectEqual(gate.update(at: 6.03, mode: .automatic, outputs: [], audible: true), .none)
+        t.expectEqual(gate.update(at: 6.09, mode: .automatic, outputs: [], audible: false), .close)
         t.expectEqual(gate.update(at: 9, mode: .automatic, outputs: [], audible: false), .none)
         t.expectEqual(gate.update(at: 10, mode: .automatic, outputs: [42], audible: false), .open)
+    }
+
+    t.test("a stop and restart between ticks wakes a paused tap exactly once") {
+        var gate = CaptureGate()
+        t.expectEqual(gate.update(at: 0, mode: .automatic, outputs: [42], audible: false), .open)
+        t.expectEqual(gate.update(at: 5, mode: .automatic, outputs: [42], audible: false), .close)
+        gate.outputStopped(42)
+        t.expectEqual(gate.update(at: 5.03, mode: .automatic, outputs: [42], audible: false), .open)
+        t.expectEqual(gate.update(at: 5.06, mode: .automatic, outputs: [42], audible: false), .none)
+        t.expectEqual(gate.update(at: 10.04, mode: .automatic, outputs: [42], audible: false), .close)
+        t.expectEqual(gate.update(at: 10.07, mode: .automatic, outputs: [42], audible: false), .none)
+    }
+
+    t.test("a same-process restart at the deadline keeps the existing tap open") {
+        var gate = CaptureGate()
+        t.expectEqual(gate.update(at: 0, mode: .automatic, outputs: [1, 2], audible: true), .open)
+        gate.outputStopped(1)
+        t.expectEqual(gate.update(at: 5, mode: .automatic, outputs: [1, 2], audible: false), .none)
+        t.expectEqual(gate.update(at: 9.99, mode: .automatic, outputs: [1], audible: false), .none)
+        t.expectEqual(gate.update(at: 10, mode: .automatic, outputs: [1], audible: false), .close)
+    }
+
+    t.test("a stopped output cannot wake a different silent stream") {
+        var gate = CaptureGate()
+        t.expectEqual(gate.update(at: 0, mode: .automatic, outputs: [1, 2], audible: false), .open)
+        t.expectEqual(gate.update(at: 5, mode: .automatic, outputs: [1, 2], audible: false), .close)
+        gate.outputStopped(1)
+        gate.outputStopped(1)
+        t.expectEqual(gate.update(at: 5.03, mode: .automatic, outputs: [2], audible: false), .none)
+        gate.outputStopped(2)
+        t.expectEqual(gate.update(at: 5.06, mode: .automatic, outputs: [], audible: false), .none)
+    }
+
+    t.test("a quiet passage on a running output gets five seconds from the last sound") {
+        var gate = CaptureGate()
+        t.expectEqual(gate.update(at: 0, mode: .automatic, outputs: [1], audible: true), .open)
+        t.expectEqual(gate.update(at: 4.97, mode: .automatic, outputs: [1], audible: false), .none)
+        t.expectEqual(gate.update(at: 5, mode: .automatic, outputs: [1], audible: true), .none)
+        t.expectEqual(gate.update(at: 9.99, mode: .automatic, outputs: [1], audible: false), .none)
+        t.expectEqual(gate.update(at: 10, mode: .automatic, outputs: [1], audible: false), .close)
+    }
+
+    t.test("manual resume with no reported output waits for a first buffer but does not poll") {
+        var gate = CaptureGate()
+        t.expectEqual(gate.update(at: 0, mode: .automatic, outputs: [], audible: false, retry: true), .open)
+        t.expectEqual(gate.update(at: 0.03, mode: .automatic, outputs: [], audible: false), .none)
+        t.expectEqual(gate.update(at: 5, mode: .automatic, outputs: [], audible: false), .close)
+        t.expectEqual(gate.update(at: 10, mode: .automatic, outputs: [], audible: false), .none)
+        t.expectEqual(gate.update(at: 11, mode: .automatic, outputs: [], audible: false, retry: true), .open)
+        t.expectEqual(gate.update(at: 11.03, mode: .automatic, outputs: [3], audible: false), .none)
+        t.expectEqual(gate.update(at: 11.06, mode: .automatic, outputs: [], audible: false), .close)
     }
 
     t.test("an open but silent client cannot cycle the recording indicator") {
         var gate = CaptureGate()
         t.expectEqual(gate.update(at: 0, mode: .automatic, outputs: [1], audible: false), .open)
-        t.expectEqual(gate.update(at: 2, mode: .automatic, outputs: [1], audible: false), .close)
-        for i in 3...3600 {
+        t.expectEqual(gate.update(at: 5, mode: .automatic, outputs: [1], audible: false), .close)
+        for i in 6...3600 {
             t.expectEqual(gate.update(at: Double(i), mode: .automatic, outputs: [1], audible: false), .none)
         }
         t.expectEqual(gate.update(at: 3601, mode: .automatic, outputs: [1, 2], audible: false), .open)
-        t.expectEqual(gate.update(at: 3603, mode: .automatic, outputs: [1], audible: false), .close)
-        t.expectEqual(gate.update(at: 3604, mode: .automatic, outputs: [1], audible: false, retry: true), .open)
+        t.expectEqual(gate.update(at: 3606, mode: .automatic, outputs: [1], audible: false), .close)
+        t.expectEqual(gate.update(at: 3607, mode: .automatic, outputs: [1], audible: false, retry: true), .open)
     }
 
     t.test("Always starts right away, plays through silence, and respects live mode changes") {
@@ -56,7 +107,7 @@ func captureTests(_ t: TestHarness) async {
         t.expectEqual(gate.update(at: 92, mode: .always, outputs: [], audible: false), .open)
         t.expectEqual(gate.update(at: 95, mode: .automatic, outputs: [10], audible: true), .none)
         t.expectEqual(gate.update(at: 96, mode: .automatic, outputs: [10], audible: false), .none)
-        t.expectEqual(gate.update(at: 97, mode: .automatic, outputs: [10], audible: false), .close)
+        t.expectEqual(gate.update(at: 100, mode: .automatic, outputs: [10], audible: false), .close)
     }
 
     t.test("changing route does not open a tap in silence with no output") {

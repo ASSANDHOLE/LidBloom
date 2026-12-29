@@ -5,8 +5,8 @@
 #   scripts/build-app.sh
 #
 # Environment overrides:
-#   VERSION          marketing version (default: 1.7.0)
-#   BUILD_NUMBER     build number      (default: 226)
+#   VERSION          marketing version (default: 1.7.1)
+#   BUILD_NUMBER     build number      (default: 227)
 #   BUNDLE_ID        bundle identifier (default: com.assandhole.lidbloom)
 #   SIGN_IDENTITY    codesign identity (default: "-", ad-hoc)
 #   DEVELOPER_DIR    where the compiler and the SDK come from (default: what xcode-select names).
@@ -16,8 +16,8 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
-VERSION="${VERSION:-1.7.0}"
-BUILD_NUMBER="${BUILD_NUMBER:-226}"
+VERSION="${VERSION:-1.7.1}"
+BUILD_NUMBER="${BUILD_NUMBER:-227}"
 BUNDLE_ID="${BUNDLE_ID:-com.assandhole.lidbloom}"
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 

@@ -36,7 +36,9 @@ public final class SystemAudioLevel: SoundLevelSource {
     private var routeChanged = false
     private var route: String?
 
-    public init() {}
+    public init() {
+        playback.onOutputStopped = { [weak self] id in self?.gate.outputStopped(id) }
+    }
 
     public var loudness: Double { meter.loudness }
     public var hasAudio: Bool { meter.hasAudio }
@@ -71,11 +73,11 @@ public final class SystemAudioLevel: SoundLevelSource {
         retryRequested = false
         routeChanged = false
         guard action != .none else { return }
-        if action == .close || action == .reconnect {
-            close()
-            meter.reset()
-        }
+        if action == .close || action == .reconnect { close() }
+        // Let the last measured level fade without keeping the tap open.
+        // Start each new capture with a fresh meter.
         guard action != .close else { return }
+        meter.reset()
         do {
             try open()
             gate.didOpen(at: ProcessInfo.processInfo.systemUptime)
